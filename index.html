@@ -1,0 +1,3010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DigiQSL Studio — 300 DPI Amateur Radio QSL Card Press</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
+  <style>
+    :root {
+      --bg-app: #090b10;
+      --bg-surface: #11141c;
+      --bg-elevated: #171b26;
+      --bg-input: #0d1017;
+      --bg-workbench: #0d1018;
+      --dot-color: rgba(148, 163, 184, 0.14);
+      --border-subtle: rgba(148, 163, 184, 0.13);
+      --border-strong: rgba(148, 163, 184, 0.24);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --card-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    body.theme-light {
+      --bg-app: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f1f5f9;
+      --bg-input: #ffffff;
+      --bg-workbench: #eef2f7;
+      --dot-color: rgba(15, 23, 42, 0.11);
+      --border-subtle: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --card-shadow: 0 22px 50px -16px rgba(15, 23, 42, 0.28), 0 0 0 1px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      height: 56px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      gap: 16px;
+      flex-shrink: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: -0.04em;
+      flex-shrink: 0;
+    }
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Segmented Tabs */
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      padding: 3px;
+      border-radius: 9px;
+      gap: 2px;
+    }
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+    .nav-tab:hover { color: var(--text-primary); }
+    .nav-tab.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.22), 0 0 0 1px var(--border-subtle);
+    }
+    .count-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bridge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .bridge-pill:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .bridge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+    .bridge-pill.connected .bridge-dot {
+      background: var(--success);
+      box-shadow: 0 0 0 3px var(--success-soft);
+    }
+    .bridge-pill.connected {
+      color: var(--text-primary);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background: var(--bg-surface);
+    }
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+    }
+    .btn-success:hover:not(:disabled) { filter: brightness(0.92); }
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.28);
+    }
+    .btn-danger-ghost:hover:not(:disabled) { background: var(--danger-soft); }
+    .btn-icon {
+      padding: 7px;
+      width: 32px;
+      height: 32px;
+    }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; }
+    .btn-full { width: 100%; }
+
+    /* Main Views */
+    .view {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .view.active { display: flex; }
+
+    /* Studio View Layout */
+    .sidebar {
+      width: 348px;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      min-height: 0;
+    }
+    .sidebar-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .sidebar-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .section-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field.span-2 { grid-column: span 2; }
+    .field label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    input[type="text"], input[type="search"], select, textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      padding: 7px 9px;
+      font-size: 12.5px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.14s, box-shadow 0.14s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .input-call {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .input-mgr {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #f87171;
+    }
+    body.theme-light .input-mgr { color: #b91c1c; }
+
+    /* Swatches & Presets */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .preset-btn {
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 0;
+      height: 34px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .preset-btn:hover { transform: translateY(-1px); border-color: var(--text-primary); }
+    .preset-btn.active { border: 2px solid var(--accent); }
+    .preset-btn span {
+      position: absolute;
+      inset: auto 0 0 0;
+      font-size: 9px;
+      font-weight: 700;
+      color: #fff;
+      background: rgba(0,0,0,0.48);
+      padding: 1px 0;
+      text-align: center;
+    }
+
+    /* Toggle Switch */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-primary);
+      cursor: pointer;
+      user-select: none;
+    }
+    .switch {
+      position: relative;
+      width: 34px;
+      height: 19px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--border-strong);
+      border-radius: 999px;
+      transition: 0.18s;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 13px;
+      height: 13px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: 0.18s;
+    }
+    .switch input:checked + .slider { background: var(--accent); }
+    .switch input:checked + .slider::before { transform: translateX(15px); }
+
+    /* Workbench */
+    .workbench {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background-color: var(--bg-workbench);
+      background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .workbench-bar {
+      height: 46px;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: color-mix(in srgb, var(--bg-surface) 82%, transparent);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .wb-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .meta-tag {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .wb-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .canvas-stage {
+      flex: 1;
+      overflow: auto;
+      padding: 28px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .canvas-grid {
+      display: flex;
+      gap: 28px;
+      align-items: flex-start;
+      justify-content: center;
+      width: 100%;
+      max-width: 1420px;
+    }
+    .canvas-grid.stacked {
+      flex-direction: column;
+      align-items: center;
+      max-width: 820px;
+    }
+    .card-frame {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-frame-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      padding: 0 2px;
+    }
+    .qsl-canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #ffffff;
+      border-radius: 6px;
+      box-shadow: var(--card-shadow);
+    }
+
+    /* Vault & Print Views */
+    .full-view-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .sub-toolbar {
+      padding: 14px 24px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .sub-toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .vault-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      background-color: var(--bg-workbench);
+      background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .vault-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+      max-width: 1380px;
+      margin: 0 auto;
+    }
+    .vault-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.14s, transform 0.14s;
+    }
+    .vault-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+    .vault-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .vault-call {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .via-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--danger-soft);
+      color: #f87171;
+    }
+    body.theme-light .via-badge { color: #b91c1c; }
+    .direct-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--success-soft);
+      color: var(--success);
+    }
+    .vault-qso-list {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 115px;
+      overflow-y: auto;
+    }
+    .vault-card-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: auto;
+    }
+    .empty-state {
+      max-width: 480px;
+      margin: 64px auto;
+      text-align: center;
+      padding: 32px;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+    }
+    .empty-state h3 { margin: 0 0 8px 0; font-size: 16px; }
+    .empty-state p { margin: 0 0 18px 0; font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+
+    /* Print Sheets View */
+    .print-layout {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .print-sidebar {
+      width: 310px;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .queue-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .queue-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .queue-slot {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .print-stage {
+      flex: 1;
+      overflow: auto;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      background-color: var(--bg-workbench);
+      background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .sheet-canvas {
+      width: 100%;
+      max-width: 680px;
+      height: auto;
+      background: #ffffff;
+      border-radius: 4px;
+      box-shadow: var(--card-shadow);
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 880px;
+      max-height: 88vh;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-box.sm { max-width: 560px; }
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-head h2 { margin: 0; font-size: 15px; font-weight: 700; }
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .modal-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--bg-elevated);
+    }
+
+    .qso-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .qso-table th {
+      text-align: left;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .qso-table td {
+      padding: 5px 4px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .qso-table input {
+      padding: 6px 7px;
+      font-size: 12px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Toast */
+    .toast-stack {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--accent);
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      max-width: 380px;
+      animation: slideIn 0.2s ease;
+    }
+    .toast.success { border-left-color: var(--success); }
+    .toast.error { border-left-color: var(--danger); }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Print Media Container (Hidden on Screen, Exact 8.5x11 Letter on Print) */
+    #printOutputHost { display: none; }
+    @media print {
+      @page { size: letter portrait; margin: 0; }
+      body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+      .app-shell, .modal-overlay, .toast-stack { display: none !important; }
+      #printOutputHost {
+        display: block !important;
+        width: 8.5in;
+      }
+      #printOutputHost img {
+        display: block;
+        width: 8.5in;
+        height: 11in;
+        page-break-after: always;
+        break-after: page;
+      }
+      #printOutputHost img:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+
+    @media (max-width: 1020px) {
+      .sidebar { width: 300px; }
+      .canvas-grid { flex-direction: column; align-items: center; }
+      .brand-sub { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">QSL</div>
+        <div class="brand-text">
+          <span class="brand-title">DigiQSL Studio</span>
+          <span class="brand-sub">300 DPI Press &bull; QRZ Bridge Ready</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Workspace Views">
+        <button class="nav-tab active" data-view="editor">
+          <span>Card Studio</span>
+        </button>
+        <button class="nav-tab" data-view="vault">
+          <span>Card Vault</span>
+          <span class="count-pill" id="vaultCountBadge">0</span>
+        </button>
+        <button class="nav-tab" data-view="print">
+          <span>3-Up Print Sheets</span>
+          <span class="count-pill" id="queueCountBadge">0</span>
+        </button>
+      </nav>
+
+      <div class="top-right">
+        <button id="bridgeStatusPill" class="bridge-pill" title="QRZ Chrome Extension Bridge status">
+          <span class="bridge-dot"></span>
+          <span id="bridgeStatusText">QRZ Bridge: Listening</span>
+        </button>
+        <button id="btnImportAdifTop" class="btn btn-secondary btn-sm" title="Import .ADI / .ADIF log directly">Import ADIF</button>
+        <input type="file" id="studioAdifInput" accept=".adi,.adif,.txt" style="display:none;" />
+        <button id="btnThemeToggle" class="btn btn-secondary btn-icon" title="Toggle light/dark theme" aria-label="Toggle theme">&#9788;</button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: STUDIO EDITOR -->
+    <main id="view-editor" class="view active">
+      <aside class="sidebar">
+        <div class="sidebar-scroll">
+          <!-- Station Profile -->
+          <section class="section-card">
+            <div class="section-head">
+              <span class="section-title">1. Station Profile</span>
+              <div style="display:flex;gap:4px;">
+                <button id="btnAddProfile" class="btn btn-secondary btn-sm">+ Add</button>
+                <button id="btnDelProfile" class="btn btn-danger-ghost btn-sm">Del</button>
+              </div>
+            </div>
+            <div class="field-grid">
+              <div class="field span-2">
+                <select id="profileSelect" aria-label="Select Station Profile"></select>
+              </div>
+              <div class="field">
+                <label for="myCall">My Callsign</label>
+                <input type="text" id="myCall" class="input-call" value="KR4ODA" />
+              </div>
+              <div class="field">
+                <label for="myGrid">My Grid</label>
+                <input type="text" id="myGrid" class="input-call" value="EM74" />
+              </div>
+              <div class="field span-2">
+                <button id="btnOpenStationModal" class="btn btn-secondary btn-sm btn-full">Edit Operator, Rig, Zones &amp; Remarks</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- DX Target & Routing -->
+          <section class="section-card">
+            <div class="section-head">
+              <span class="section-title">2. DX Routing &amp; QSOs</span>
+              <button id="btnLoadSample" class="btn btn-secondary btn-sm" title="Load sample DX contact">Sample DX</button>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="dxCall">DX Callsign</label>
+                <input type="text" id="dxCall" class="input-call" value="EA5HPF" />
+              </div>
+              <div class="field">
+                <label for="managerCall">QSL Manager (VIA)</label>
+                <input type="text" id="managerCall" class="input-mgr" value="KD4HOA" placeholder="Blank if direct" />
+              </div>
+              <div class="field">
+                <label for="dxGrid">DX Grid (Opt)</label>
+                <input type="text" id="dxGrid" class="input-call" value="IM98" placeholder="e.g. JN48" />
+              </div>
+              <div class="field">
+                <label for="qslAction">QSL Action</label>
+                <select id="qslAction">
+                  <option value="PSE QSL">PSE QSL</option>
+                  <option value="TNX QSL">TNX QSL</option>
+                  <option value="PSE QSL / VIA BURO">PSE QSL / VIA BURO</option>
+                  <option value="TNX QSL / VIA BURO">TNX QSL / VIA BURO</option>
+                </select>
+              </div>
+              <div class="field span-2">
+                <button id="btnOpenQsoModal" class="btn btn-primary btn-full">
+                  Edit QSO Log Table (<span id="activeQsoCount">1</span> / 8)
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Visual Style & Custom Backgrounds -->
+          <section class="section-card">
+            <div class="section-head">
+              <span class="section-title">3. Artwork &amp; Finish</span>
+              <button id="btnOpenBgModal" class="btn btn-secondary btn-sm">Upload Photo</button>
+            </div>
+            <div class="field">
+              <label>Built-in Front Art Presets</label>
+              <div class="preset-grid" id="presetGrid">
+                <button class="preset-btn active" data-preset="blueridge" style="background:linear-gradient(180deg,#1e3a8a,#38bdf8 55%,#fb923c 82%,#0f172a);" title="Blue Ridge Sunset"><span>Ridge</span></button>
+                <button class="preset-btn" data-preset="alpine" style="background:linear-gradient(180deg,#0f172a,#334155 55%,#94a3b8 80%,#020617);" title="Alpine Slate"><span>Alpine</span></button>
+                <button class="preset-btn" data-preset="minimal" style="background:linear-gradient(135deg,#0f172a 0%,#1e293b 65%,#2563eb 100%);" title="Modern Swiss Grid"><span>Swiss</span></button>
+                <button class="preset-btn" data-preset="vintage" style="background:linear-gradient(180deg,#f5f0e1,#e7dcc5 65%,#991b1b 100%);" title="Classic QSL Cream"><span>Vintage</span></button>
+              </div>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="accentColor">Accent Color</label>
+                <select id="accentColor">
+                  <option value="#b91c1c">Signal Crimson</option>
+                  <option value="#1d4ed8">Cobalt Blue</option>
+                  <option value="#0f766e">Signal Teal</option>
+                  <option value="#0f172a">Carbon Ink</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="frontBadgeStyle">Callsign Plate</label>
+                <select id="frontBadgeStyle">
+                  <option value="floating">Floating Card</option>
+                  <option value="band">Bottom Band</option>
+                  <option value="minimal">Clean Overlay</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;padding-top:4px;">
+              <label class="toggle-row">
+                <span>Show Scannable QRZ QR Code</span>
+                <span class="switch"><input type="checkbox" id="showQR" checked /><span class="slider"></span></span>
+              </label>
+              <label class="toggle-row">
+                <span>Show Verified Log Stamp</span>
+                <span class="switch"><input type="checkbox" id="showStamp" checked /><span class="slider"></span></span>
+              </label>
+              <label class="toggle-row">
+                <span>Show Front QTH &amp; Grid Ribbon</span>
+                <span class="switch"><input type="checkbox" id="showFrontSubtitle" checked /><span class="slider"></span></span>
+              </label>
+            </div>
+          </section>
+        </div>
+
+        <!-- Bottom Primary Actions -->
+        <div class="sidebar-footer">
+          <button id="btnSaveVault" class="btn btn-secondary">+ Save to Vault</button>
+          <button id="btnAddToQueue" class="btn btn-success">+ Print Queue</button>
+          <button id="btnDlFront" class="btn btn-secondary btn-sm">&darr; Front 300 DPI</button>
+          <button id="btnDlBack" class="btn btn-secondary btn-sm">&darr; Back 300 DPI</button>
+        </div>
+      </aside>
+
+      <!-- Live 300 DPI Canvas Workbench -->
+      <section class="workbench">
+        <div class="workbench-bar">
+          <div class="wb-meta">
+            <span class="meta-tag mono">5.5" &times; 3.5"</span>
+            <span class="meta-tag mono">1650 &times; 1050 px @ 300 DPI</span>
+            <span id="liveRouteBadge" class="meta-tag mono">VIA KD4HOA</span>
+          </div>
+          <div class="wb-controls">
+            <button id="btnLayoutSide" class="btn btn-secondary btn-sm">Side by Side</button>
+            <button id="btnLayoutStack" class="btn btn-secondary btn-sm">Stacked</button>
+          </div>
+        </div>
+
+        <div class="canvas-stage">
+          <div id="canvasGrid" class="canvas-grid">
+            <div class="card-frame">
+              <div class="card-frame-head">
+                <span>Front Artwork</span>
+                <span class="mono" style="font-weight:500;">300 DPI</span>
+              </div>
+              <canvas id="canvasFront" width="1650" height="1050" class="qsl-canvas"></canvas>
+            </div>
+            <div class="card-frame">
+              <div class="card-frame-head">
+                <span>Back Confirmation &amp; Routing</span>
+                <span class="mono" style="font-weight:500;">Writable Layout</span>
+              </div>
+              <canvas id="canvasBack" width="1650" height="1050" class="qsl-canvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- VIEW 2: CARD VAULT -->
+    <main id="view-vault" class="view">
+      <div class="full-view-wrap">
+        <div class="sub-toolbar">
+          <div class="sub-toolbar-group">
+            <input type="search" id="vaultSearch" placeholder="Search callsign, manager, band..." style="width:260px;" />
+            <select id="vaultFilter" style="width:170px;">
+              <option value="ALL">All Saved Cards</option>
+              <option value="MANAGER">Via QSL Manager Only</option>
+              <option value="DIRECT">Direct / No Manager</option>
+            </select>
+          </div>
+          <div class="sub-toolbar-group">
+            <button id="btnDemoBatch" class="btn btn-secondary btn-sm">Simulate QRZ Batch</button>
+            <button id="btnVaultQueueAll" class="btn btn-primary btn-sm">Send All to 3-Up Print Queue</button>
+            <button id="btnVaultClear" class="btn btn-danger-ghost btn-sm">Clear Vault</button>
+          </div>
+        </div>
+        <div class="vault-scroll">
+          <div id="vaultContainer" class="vault-grid"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- VIEW 3: 3-UP 300 DPI PRINT SHEETS -->
+    <main id="view-print" class="view">
+      <div class="print-layout" style="width:100%;">
+        <aside class="print-sidebar">
+          <div class="sub-toolbar" style="padding:12px 14px;">
+            <strong style="font-size:13px;">Print Queue (<span id="queueSidebarCount">0</span> cards)</strong>
+            <button id="btnClearQueue" class="btn btn-danger-ghost btn-sm">Clear</button>
+          </div>
+          <div id="queueList" class="queue-list"></div>
+          <div style="padding:12px 14px;border-top:1px solid var(--border-subtle);background:var(--bg-elevated);font-size:11.5px;color:var(--text-secondary);line-height:1.45;">
+            <strong style="color:var(--text-primary);display:block;margin-bottom:3px;">Canon G3270 Duplex Spec</strong>
+            Rear Tray &bull; Hammermill 80 lb Cover or Matte Photo &bull; Print Fronts, wait 60s, flip long-edge, print Backs. Margins are 100% symmetrical for exact front-to-back registration.
+          </div>
+        </aside>
+
+        <section class="full-view-wrap">
+          <div class="sub-toolbar">
+            <div class="sub-toolbar-group">
+              <button id="btnShowFronts" class="btn btn-primary btn-sm">Fronts Sheet</button>
+              <button id="btnShowBacks" class="btn btn-secondary btn-sm">Backs Sheet</button>
+              <span class="meta-tag mono" id="sheetPagerLabel">Sheet 1 of 1</span>
+              <button id="btnPrevSheet" class="btn btn-secondary btn-sm">&larr; Prev</button>
+              <button id="btnNextSheet" class="btn btn-secondary btn-sm">Next &rarr;</button>
+            </div>
+            <div class="sub-toolbar-group">
+              <button id="btnDlSheetJpg" class="btn btn-secondary btn-sm">&darr; Download Sheet (300 DPI JPG)</button>
+              <button id="btnPrintFronts" class="btn btn-primary btn-sm">Print All Fronts</button>
+              <button id="btnPrintBacks" class="btn btn-success btn-sm">Print All Backs</button>
+            </div>
+          </div>
+          <div class="print-stage">
+            <canvas id="sheetCanvas" width="2550" height="3300" class="sheet-canvas"></canvas>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL: QSO LOG (UP TO 8) -->
+  <div id="qsoModal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>QSO Confirmation Log (Up to 8 Contacts per Card)</h2>
+        <button class="btn btn-secondary btn-sm" data-close="qsoModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0 0 12px 0;font-size:12.5px;color:var(--text-secondary);">
+          Leave unused rows blank. Fill <strong>Override Call</strong> if packing different stations onto a single special-event / SASE card; leave it empty to inherit the primary DX Callsign.
+        </p>
+        <div style="overflow-x:auto;">
+          <table class="qso-table">
+            <thead>
+              <tr>
+                <th style="width:28px;">#</th>
+                <th style="width:128px;">Date (YYYY-MM-DD)</th>
+                <th style="width:86px;">UTC</th>
+                <th style="width:100px;">Band / MHz</th>
+                <th style="width:92px;">Mode</th>
+                <th style="width:76px;">RST</th>
+                <th style="width:130px;">Override Call (Opt)</th>
+                <th style="width:36px;"></th>
+              </tr>
+            </thead>
+            <tbody id="qsoTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="btnClearQsos" class="btn btn-danger-ghost" style="margin-right:auto;">Clear Extra Rows</button>
+        <button class="btn btn-secondary" data-close="qsoModal">Cancel</button>
+        <button id="btnSaveQsos" class="btn btn-primary">Apply to Card</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: STATION INFO & REMARKS -->
+  <div id="stationModal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box sm">
+      <div class="modal-head">
+        <h2>Station Equipment, Zones &amp; Remarks</h2>
+        <button class="btn btn-secondary btn-sm" data-close="stationModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-grid">
+          <div class="field">
+            <label for="opName">Operator Name</label>
+            <input type="text" id="opName" value="Pranav Sharma" />
+          </div>
+          <div class="field">
+            <label for="opQTH">QTH (City, State)</label>
+            <input type="text" id="opQTH" value="Cumming, GA, USA" />
+          </div>
+          <div class="field">
+            <label for="opCounty">County</label>
+            <input type="text" id="opCounty" value="Forsyth County" />
+          </div>
+          <div class="field">
+            <label for="opZones">CQ / ITU Zones</label>
+            <input type="text" id="opZones" value="CQ 05 / ITU 08" />
+          </div>
+          <div class="field">
+            <label for="opRig">Transceiver / Rig</label>
+            <input type="text" id="opRig" value="IC-7300MK2" />
+          </div>
+          <div class="field">
+            <label for="opPwr">Transmit Power</label>
+            <input type="text" id="opPwr" value="100 W" />
+          </div>
+          <div class="field span-2">
+            <label for="opAnt">Antenna(s)</label>
+            <input type="text" id="opAnt" value="GXP Yagi / Wire Dipole" />
+          </div>
+          <div class="field span-2">
+            <label for="myQslRoute">My QSL Route Info</label>
+            <input type="text" id="myQslRoute" value="Direct / ARRL Bureau / LoTW / QRZ" />
+          </div>
+          <div class="field span-2">
+            <label for="opRemarks">Remarks / Event Instructions</label>
+            <textarea id="opRemarks" rows="3">US residents please send 1 QSL card (or a listing of all contacts) and a SASE to the address below for Bigfoot event station.</textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-secondary" data-close="stationModal">Close</button>
+        <button id="btnSaveStation" class="btn btn-primary">Save Profile</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CUSTOM BACKGROUNDS -->
+  <div id="bgModal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box sm">
+      <div class="modal-head">
+        <h2>Custom Front &amp; Back Backgrounds</h2>
+        <button class="btn btn-secondary btn-sm" data-close="bgModal">&times;</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:16px;">
+        <p style="margin:0;font-size:12.5px;color:var(--text-secondary);">
+          Uploaded images are automatically optimized to crisp 1650 &times; 1050 px JPEG and saved permanently in your browser.
+        </p>
+        <div class="field">
+          <label for="uploadFront">Front Photo / Custom Artwork</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="file" id="uploadFront" accept="image/png,image/jpeg,image/webp" />
+            <button id="btnResetFrontBg" class="btn btn-danger-ghost btn-sm">Reset</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="uploadBack">Back Subtle Watermark / Paper Texture (Optional)</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="file" id="uploadBack" accept="image/png,image/jpeg,image/webp" />
+            <button id="btnResetBackBg" class="btn btn-danger-ghost btn-sm">Reset</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary" data-close="bgModal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: QRZ BRIDGE HELP / STATUS -->
+  <div id="bridgeModal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box sm">
+      <div class="modal-head">
+        <h2>QRZ Chrome Extension Bridge</h2>
+        <button class="btn btn-secondary btn-sm" data-close="bridgeModal">&times;</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;font-size:13px;line-height:1.55;color:var(--text-secondary);">
+        <div style="padding:12px;border-radius:8px;background:var(--bg-elevated);border:1px solid var(--border-subtle);color:var(--text-primary);">
+          <strong>Status:</strong> <span id="bridgeModalStatus">Ready and listening for QRZ_PAYLOAD events from the Chrome Extension.</span>
+        </div>
+        <ol style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;">
+          <li>Open your QRZ Logbook (<span class="mono">logbook.qrz.com</span>) or drop an ADIF file into the extension popup.</li>
+          <li>Filter by DX/US, confirmation state, and auto-disqualify <span class="mono">NO BUREAU</span> stations.</li>
+          <li>Click <strong>Push to Studio</strong> — incoming cards automatically save to your <strong>Card Vault</strong> and populate the <strong>3-Up Print Queue</strong>.</li>
+        </ol>
+        <div style="display:flex;gap:8px;padding-top:6px;">
+          <button id="btnPullLastPayload" class="btn btn-secondary btn-sm">Re-sync Last Extension Payload</button>
+          <button id="btnRunDemoFromModal" class="btn btn-primary btn-sm">Test with Sample QRZ Batch</button>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-secondary" data-close="bridgeModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack & Hidden Print Output Host -->
+  <div id="toastStack" class="toast-stack"></div>
+  <div id="printOutputHost"></div>
+
+  <script>
+    /* =========================================================================
+       DigiQSL Studio — Core State, Persistence, Canvas Engine, Print & Bridge
+       Compatible with QRZ to DigiQSL Studio Bridge Extension v2.0
+    ========================================================================= */
+
+    const STORAGE_KEY = "digiQSL_Studio_v2";
+    const CARD_W = 1650;
+    const CARD_H = 1050;
+    const SHEET_W = 2550; // 8.5 in @ 300 DPI
+    const SHEET_H = 3300; // 11.0 in @ 300 DPI
+
+    function createEmptyQSOs() {
+      return Array.from({ length: 8 }, () => ({
+        date: "", utc: "", band: "", mode: "", rst: "", call: ""
+      }));
+    }
+
+    function createDefaultProfile(overrides = {}) {
+      return {
+        id: "prof_" + Math.random().toString(36).slice(2, 9),
+        label: "KR4ODA (Georgia)",
+        myCall: "KR4ODA",
+        myGrid: "EM74",
+        opName: "Pranav Sharma",
+        opQTH: "Cumming, GA, USA",
+        opCounty: "Forsyth County",
+        opZones: "CQ 05 / ITU 08",
+        opRig: "IC-7300MK2",
+        opPwr: "100 W",
+        opAnt: "GXP Yagi / Wire Dipole",
+        myQslRoute: "Direct / ARRL Bureau / LoTW / QRZ",
+        opRemarks: "US residents please send 1 QSL card (or a listing of all contacts) and a SASE to the address below for Bigfoot event station.",
+        ...overrides
+      };
+    }
+
+    const appState = {
+      theme: "dark",
+      layout: "side",
+      activeView: "editor",
+      profiles: [
+        createDefaultProfile(),
+        createDefaultProfile({
+          id: "prof_ny_remote",
+          label: "KR4ODA (NY Remote HF)",
+          myGrid: "FN30",
+          opQTH: "Suffolk County, NY, USA",
+          opCounty: "Suffolk County",
+          opZones: "CQ 05 / ITU 08"
+        })
+      ],
+      activeProfileId: null,
+      currentCard: {
+        dxCall: "EA5HPF",
+        managerCall: "KD4HOA",
+        dxGrid: "IM98",
+        qslAction: "PSE QSL",
+        qsos: [
+          { date: "2026-10-10", utc: "14:54", band: "10m", mode: "FT8", rst: "-05", call: "" },
+          ...Array.from({ length: 7 }, () => ({ date: "", utc: "", band: "", mode: "", rst: "", call: "" }))
+        ]
+      },
+      design: {
+        preset: "blueridge",
+        accentColor: "#b91c1c",
+        frontBadgeStyle: "floating",
+        showQR: true,
+        showStamp: true,
+        showFrontSubtitle: true,
+        bgFront: null,
+        bgBack: null
+      },
+      vault: [],      // Saved cards (each snapshot holds station + card data)
+      printQueue: [], // Cards staged for 3-Up 300 DPI sheets
+      printSide: "front",
+      sheetIndex: 0
+    };
+
+    const imageCache = { front: null, frontSrc: null, back: null, backSrc: null };
+
+    // --- Utilities ---
+    function toast(message, kind = "info") {
+      const stack = document.getElementById("toastStack");
+      const el = document.createElement("div");
+      el.className = `toast ${kind}`;
+      el.textContent = message;
+      stack.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(6px)";
+        el.style.transition = "all 0.2s";
+        setTimeout(() => el.remove(), 220);
+      }, 4200);
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getActiveProfile() {
+      let p = appState.profiles.find(x => x.id === appState.activeProfileId);
+      if (!p) {
+        p = appState.profiles[0] || createDefaultProfile();
+        appState.activeProfileId = p.id;
+      }
+      return p;
+    }
+
+    function getActiveQsos(card = appState.currentCard) {
+      return (card.qsos || []).filter(q =>
+        (q.date && q.date.trim()) ||
+        (q.utc && q.utc.trim()) ||
+        (q.band && q.band.trim()) ||
+        (q.mode && q.mode.trim()) ||
+        (q.call && q.call.trim())
+      );
+    }
+
+    // --- Persistence ---
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          theme: appState.theme,
+          layout: appState.layout,
+          profiles: appState.profiles,
+          activeProfileId: appState.activeProfileId,
+          currentCard: appState.currentCard,
+          design: appState.design,
+          vault: appState.vault,
+          printQueue: appState.printQueue
+        }));
+      } catch (err) {
+        console.warn("localStorage quota exceeded:", err);
+        toast("Browser storage near limit — consider clearing old Vault items.", "error");
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          appState.activeProfileId = appState.profiles[0].id;
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        if (parsed.theme) appState.theme = parsed.theme;
+        if (parsed.layout) appState.layout = parsed.layout;
+        if (Array.isArray(parsed.profiles) && parsed.profiles.length) appState.profiles = parsed.profiles;
+        appState.activeProfileId = parsed.activeProfileId || appState.profiles[0].id;
+        if (parsed.currentCard) {
+          appState.currentCard = { ...appState.currentCard, ...parsed.currentCard };
+          while (appState.currentCard.qsos.length < 8) {
+            appState.currentCard.qsos.push({ date: "", utc: "", band: "", mode: "", rst: "", call: "" });
+          }
+        }
+        if (parsed.design) appState.design = { ...appState.design, ...parsed.design };
+        if (Array.isArray(parsed.vault)) appState.vault = parsed.vault;
+        if (Array.isArray(parsed.printQueue)) appState.printQueue = parsed.printQueue;
+      } catch (err) {
+        console.error("Failed to load saved state:", err);
+      }
+    }
+
+    function preloadBackgrounds() {
+      const promises = [];
+      if (appState.design.bgFront) {
+        if (imageCache.frontSrc !== appState.design.bgFront) {
+          promises.push(new Promise(resolve => {
+            const img = new Image();
+            img.onload = () => { imageCache.front = img; imageCache.frontSrc = appState.design.bgFront; resolve(); };
+            img.onerror = () => { imageCache.front = null; resolve(); };
+            img.src = appState.design.bgFront;
+          }));
+        }
+      } else {
+        imageCache.front = null;
+        imageCache.frontSrc = null;
+      }
+
+      if (appState.design.bgBack) {
+        if (imageCache.backSrc !== appState.design.bgBack) {
+          promises.push(new Promise(resolve => {
+            const img = new Image();
+            img.onload = () => { imageCache.back = img; imageCache.backSrc = appState.design.bgBack; resolve(); };
+            img.onerror = () => { imageCache.back = null; resolve(); };
+            img.src = appState.design.bgBack;
+          }));
+        }
+      } else {
+        imageCache.back = null;
+        imageCache.backSrc = null;
+      }
+      return Promise.all(promises);
+    }
+
+    // --- Canvas Rendering Helpers ---
+    function drawCoverImage(ctx, img, x, y, w, h) {
+      const scale = Math.max(w / img.width, h / img.height);
+      const dw = img.width * scale;
+      const dh = img.height * scale;
+      const dx = x + (w - dw) / 2;
+      const dy = y + (h - dh) / 2;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
+      ctx.drawImage(img, dx, dy, dw, dh);
+      ctx.restore();
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 4) {
+      const words = String(text || "").split(/\s+/);
+      let line = "";
+      let cy = y;
+      let count = 0;
+
+      for (let i = 0; i < words.length; i++) {
+        const test = line ? line + " " + words[i] : words[i];
+        if (ctx.measureText(test).width > maxWidth && line) {
+          count++;
+          if (count === maxLines) {
+            ctx.fillText(line.slice(0, -1) + "…", x, cy);
+            return cy + lineHeight;
+          }
+          ctx.fillText(line, x, cy);
+          line = words[i];
+          cy += lineHeight;
+        } else {
+          line = test;
+        }
+      }
+      if (line) {
+        ctx.fillText(line, x, cy);
+        cy += lineHeight;
+      }
+      return cy;
+    }
+
+    function drawQRCodeOnCanvas(ctx, url, x, y, size) {
+      ctx.save();
+      ctx.fillStyle = "#ffffff";
+      roundRectPath(ctx, x - 10, y - 10, size + 20, size + 20, 8);
+      ctx.fill();
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      if (typeof window.qrcode === "function") {
+        try {
+          const qr = window.qrcode(0, "M");
+          qr.addData(url);
+          qr.make();
+          const count = qr.getModuleCount();
+          const cell = size / count;
+          ctx.fillStyle = "#0f172a";
+          for (let r = 0; r < count; r++) {
+            for (let c = 0; c < count; c++) {
+              if (qr.isDark(r, c)) {
+                ctx.fillRect(x + c * cell, y + r * cell, Math.ceil(cell), Math.ceil(cell));
+              }
+            }
+          }
+          ctx.restore();
+          return;
+        } catch (e) {
+          console.warn("QR render fallback:", e);
+        }
+      }
+      // Clean geometric fallback if offline CDN blocked
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "700 18px 'JetBrains Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("QRZ.COM", x + size / 2, y + size / 2);
+      ctx.restore();
+    }
+
+    function drawFrontPreset(ctx, preset, w, h, accent) {
+      if (preset === "alpine") {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, "#0b1120");
+        g.addColorStop(0.55, "#1e293b");
+        g.addColorStop(0.85, "#475569");
+        g.addColorStop(1, "#0f172a");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+
+        // Crisp subtle latitude/longitude arcs
+        ctx.strokeStyle = "rgba(148,163,184,0.14)";
+        ctx.lineWidth = 2;
+        for (let r = 240; r <= 1200; r += 220) {
+          ctx.beginPath();
+          ctx.arc(w * 0.78, h * 0.34, r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        // Layered geometric ridges
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        ctx.lineTo(0, h * 0.66);
+        ctx.lineTo(w * 0.28, h * 0.44);
+        ctx.lineTo(w * 0.56, h * 0.63);
+        ctx.lineTo(w * 0.84, h * 0.38);
+        ctx.lineTo(w, h * 0.52);
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        ctx.lineTo(0, h * 0.78);
+        ctx.lineTo(w * 0.36, h * 0.57);
+        ctx.lineTo(w * 0.68, h * 0.74);
+        ctx.lineTo(w, h * 0.58);
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fill();
+        return;
+      }
+
+      if (preset === "minimal") {
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(0, 0, w, h);
+        // Subtle architectural grid
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+        ctx.lineWidth = 1.5;
+        for (let x = 75; x < w; x += 75) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        }
+        for (let y = 75; y < h; y += 75) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+        // Geometric signal rings top-right
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 6;
+        [140, 260, 380, 500].forEach((r, idx) => {
+          ctx.globalAlpha = 0.75 - idx * 0.16;
+          ctx.beginPath();
+          ctx.arc(w - 220, 260, r, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+        ctx.globalAlpha = 1;
+        // Signal mast silhouette
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(w - 220, 260);
+        ctx.lineTo(w - 220, h - 110);
+        ctx.stroke();
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.arc(w - 220, 260, 18, 0, Math.PI * 2);
+        ctx.fill();
+        return;
+      }
+
+      if (preset === "vintage") {
+        ctx.fillStyle = "#f7f2e7";
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(36, 36, w - 72, h - 72);
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 8;
+        ctx.strokeRect(52, 52, w - 104, h - 104);
+        // Subtle diagonal radio wave bars
+        ctx.fillStyle = "rgba(15, 23, 42, 0.05)";
+        for (let i = 0; i < 5; i++) {
+          ctx.fillRect(w - 520 + i * 70, 140, 28, h - 280);
+        }
+        return;
+      }
+
+      // Default: Blue Ridge Sunset (Crisp vector landscape + RF tower)
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, "#0f2557");
+      g.addColorStop(0.42, "#2563eb");
+      g.addColorStop(0.72, "#f59e0b");
+      g.addColorStop(0.92, "#fde68a");
+      g.addColorStop(1, "#fef3c7");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      // Sun disc
+      ctx.fillStyle = "rgba(254, 249, 195, 0.92)";
+      ctx.beginPath();
+      ctx.arc(w * 0.74, h * 0.54, 118, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Far mountain ridge
+      ctx.fillStyle = "#1e3a5f";
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      ctx.lineTo(0, h - 310);
+      ctx.lineTo(w * 0.22, h - 480);
+      ctx.lineTo(w * 0.46, h - 350);
+      ctx.lineTo(w * 0.68, h - 510);
+      ctx.lineTo(w, h - 330);
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Mid ridge
+      ctx.fillStyle = "#13223b";
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      ctx.lineTo(0, h - 210);
+      ctx.lineTo(w * 0.34, h - 380);
+      ctx.lineTo(w * 0.62, h - 220);
+      ctx.lineTo(w * 0.88, h - 370);
+      ctx.lineTo(w, h - 270);
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Foreground ridge + Yagi tower silhouette
+      ctx.fillStyle = "#090f1c";
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      ctx.lineTo(0, h - 130);
+      ctx.lineTo(w * 0.42, h - 210);
+      ctx.lineTo(w * 0.76, h - 135);
+      ctx.lineTo(w, h - 240);
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Clean RF Tower on right peak
+      const tx = w * 0.86;
+      const tyTop = h - 590;
+      const tyBot = h - 210;
+      ctx.strokeStyle = "#090f1c";
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(tx, tyTop);
+      ctx.lineTo(tx - 32, tyBot);
+      ctx.moveTo(tx, tyTop);
+      ctx.lineTo(tx + 32, tyBot);
+      ctx.stroke();
+      // Yagi boom & elements
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(tx - 105, tyTop + 18);
+      ctx.lineTo(tx + 105, tyTop + 18);
+      [-85, -30, 30, 85].forEach(dx => {
+        ctx.moveTo(tx + dx, tyTop - 22);
+        ctx.lineTo(tx + dx, tyTop + 58);
+      });
+      ctx.stroke();
+      // Subtle RF wave arcs
+      ctx.strokeStyle = "rgba(255,255,255,0.45)";
+      ctx.lineWidth = 4;
+      [65, 110, 155].forEach(rad => {
+        ctx.beginPath();
+        ctx.arc(tx, tyTop + 18, rad, -Math.PI * 0.82, -Math.PI * 0.18);
+        ctx.stroke();
+      });
+    }
+
+    /**
+     * Render Front QSL Card onto any 1650x1050 (or scaled) canvas context
+     */
+    function renderFrontToContext(ctx, profile, design) {
+      const w = CARD_W;
+      const h = CARD_H;
+      ctx.save();
+      ctx.clearRect(0, 0, w, h);
+
+      if (imageCache.front) {
+        drawCoverImage(ctx, imageCache.front, 0, 0, w, h);
+      } else {
+        drawFrontPreset(ctx, design.preset, w, h, design.accentColor);
+      }
+
+      const myCall = (profile.myCall || "CALLSIGN").toUpperCase();
+      const subtitle = `${profile.opQTH || ""}  •  GRID ${(profile.myGrid || "").toUpperCase()}  •  ${profile.opZones || ""}`;
+
+      if (design.frontBadgeStyle === "band") {
+        // Bottom full-width editorial band
+        ctx.fillStyle = "rgba(15, 23, 42, 0.90)";
+        ctx.fillRect(0, h - 245, w, 245);
+        ctx.fillStyle = design.accentColor;
+        ctx.fillRect(0, h - 245, w, 10);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 132px 'JetBrains Mono', monospace";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(myCall, 74, h - 135);
+
+        if (design.showFrontSubtitle) {
+          ctx.fillStyle = "#cbd5e1";
+          ctx.font = "600 30px 'Inter', sans-serif";
+          ctx.textAlign = "right";
+          ctx.fillText(profile.opQTH || "", w - 74, h - 150);
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "700 28px 'JetBrains Mono', monospace";
+          ctx.fillText(`GRID ${(profile.myGrid || "").toUpperCase()}  |  ${profile.opZones || ""}`, w - 74, h - 98);
+        }
+      } else if (design.frontBadgeStyle === "minimal") {
+        // Clean shadow typography directly on artwork
+        const isLightPreset = !imageCache.front && design.preset === "vintage";
+        ctx.shadowColor = isLightPreset ? "transparent" : "rgba(0,0,0,0.55)";
+        ctx.shadowBlur = isLightPreset ? 0 : 24;
+        ctx.fillStyle = isLightPreset ? "#0f172a" : "#ffffff";
+        ctx.font = "800 165px 'JetBrains Mono', monospace";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillText(myCall, 84, 78);
+
+        if (design.showFrontSubtitle) {
+          ctx.font = "700 32px 'Inter', sans-serif";
+          ctx.fillStyle = isLightPreset ? design.accentColor : "#f1f5f9";
+          ctx.fillText(subtitle, 90, 262);
+        }
+      } else {
+        // Floating Studio Card Plate (Default)
+        ctx.font = "800 138px 'JetBrains Mono', monospace";
+        const callW = ctx.measureText(myCall).width;
+        const boxW = Math.max(640, Math.min(w - 140, callW + 130));
+        const boxH = design.showFrontSubtitle ? 255 : 196;
+
+        ctx.save();
+        ctx.shadowColor = "rgba(2, 6, 23, 0.38)";
+        ctx.shadowBlur = 32;
+        ctx.shadowOffsetY = 12;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
+        roundRectPath(ctx, 72, 68, boxW, boxH, 16);
+        ctx.fill();
+        ctx.restore();
+
+        // Crisp left accent bar
+        ctx.fillStyle = design.accentColor;
+        roundRectPath(ctx, 72, 68, 18, boxH, 8);
+        ctx.fill();
+
+        ctx.fillStyle = design.accentColor;
+        ctx.font = "800 138px 'JetBrains Mono', monospace";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillText(myCall, 122, 92);
+
+        if (design.showFrontSubtitle) {
+          ctx.fillStyle = "#334155";
+          ctx.font = "700 28px 'Inter', sans-serif";
+          ctx.fillText(subtitle, 126, 254);
+        }
+      }
+
+      // Bottom-right operator credit pill (subtle)
+      if (design.frontBadgeStyle !== "band" && profile.opName) {
+        const badgeText = `OP: ${profile.opName.toUpperCase()}`;
+        ctx.font = "700 24px 'Inter', sans-serif";
+        const tw = ctx.measureText(badgeText).width + 44;
+        ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+        roundRectPath(ctx, w - tw - 64, h - 98, tw, 48, 24);
+        ctx.fill();
+        ctx.fillStyle = "#f8fafc";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(badgeText, w - tw / 2 - 64, h - 74);
+      }
+
+      ctx.restore();
+    }
+
+    /**
+     * Render Back QSL Card (Full space, 1-8 dynamic QSO rows, massive VIA Manager routing)
+     */
+    function renderBackToContext(ctx, profile, card, design) {
+      const w = CARD_W;
+      const h = CARD_H;
+      const accent = design.accentColor || "#b91c1c";
+
+      ctx.save();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+
+      // Optional subtle custom back texture/watermark
+      if (imageCache.back) {
+        ctx.save();
+        ctx.globalAlpha = 0.12;
+        drawCoverImage(ctx, imageCache.back, 0, 0, w, h);
+        ctx.restore();
+      }
+
+      // Top accent rule
+      ctx.fillStyle = accent;
+      ctx.fillRect(0, 0, w, 14);
+
+      const pad = 74;
+      const myCall = (profile.myCall || "CALLSIGN").toUpperCase();
+      const dxCall = (card.dxCall || "DX CALL").toUpperCase();
+      const mgrCall = (card.managerCall || "").toUpperCase().trim();
+      const qslAction = card.qslAction || "PSE QSL";
+      const dxGrid = (card.dxGrid || "").toUpperCase().trim();
+
+      // --- TOP HEADER BAND (Y: 42 to 260) ---
+      // Left: Sender Station Identity
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+
+      ctx.fillStyle = accent;
+      ctx.font = "800 22px 'Inter', sans-serif";
+      ctx.fillText("AMATEUR RADIO QSL CONFIRMATION", pad, 46);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "800 72px 'JetBrains Mono', monospace";
+      ctx.fillText(myCall, pad, 76);
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "600 24px 'Inter', sans-serif";
+      const senderMeta1 = [profile.opQTH, profile.opCounty].filter(Boolean).join(" • ");
+      const senderMeta2 = [
+        profile.myGrid ? `Grid ${profile.myGrid.toUpperCase()}` : "",
+        profile.opZones || "",
+        profile.myQslRoute || ""
+      ].filter(Boolean).join("  |  ");
+      ctx.fillText(senderMeta1, pad, 162);
+      ctx.fillStyle = "#64748b";
+      ctx.font = "600 21px 'JetBrains Mono', monospace";
+      ctx.fillText(senderMeta2, pad, 196);
+
+      // Right: Massive DX Callsign & QSL Manager Routing Box
+      ctx.textAlign = "right";
+      if (mgrCall) {
+        // Manager routing card highlight
+        ctx.fillStyle = "#64748b";
+        ctx.font = "700 21px 'Inter', sans-serif";
+        ctx.fillText(dxGrid ? `CONFIRMING QSO WITH  •  GRID ${dxGrid}` : "CONFIRMING QSO WITH", w - pad, 44);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "800 66px 'JetBrains Mono', monospace";
+        ctx.fillText(dxCall, w - pad, 70);
+
+        // Massive high-contrast VIA MANAGER pill for bureau sorters
+        const viaText = `VIA ${mgrCall}`;
+        ctx.font = "800 78px 'JetBrains Mono', monospace";
+        const viaW = ctx.measureText(viaText).width + 48;
+        ctx.fillStyle = "#fef2f2";
+        roundRectPath(ctx, w - pad - viaW, 144, viaW, 92, 12);
+        ctx.fill();
+        ctx.strokeStyle = "#dc2626";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.fillStyle = "#b91c1c";
+        ctx.textBaseline = "middle";
+        ctx.fillText(viaText, w - pad - 24, 192);
+      } else {
+        ctx.fillStyle = "#64748b";
+        ctx.font = "700 22px 'Inter', sans-serif";
+        ctx.fillText(dxGrid ? `TO RADIO STATION  •  GRID ${dxGrid}` : "TO RADIO STATION", w - pad, 48);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "800 112px 'JetBrains Mono', monospace";
+        ctx.fillText(dxCall, w - pad, 78);
+
+        // Action Pill
+        ctx.font = "700 22px 'Inter', sans-serif";
+        const actW = ctx.measureText(qslAction).width + 32;
+        ctx.fillStyle = "#f1f5f9";
+        roundRectPath(ctx, w - pad - actW, 200, actW, 38, 19);
+        ctx.fill();
+        ctx.fillStyle = "#334155";
+        ctx.textBaseline = "middle";
+        ctx.fillText(qslAction, w - pad - 16, 219);
+      }
+
+      // --- DYNAMIC 1-TO-8 QSO TABLE (Y: 262 to 688) ---
+      const tableX = pad;
+      const tableY = 262;
+      const tableW = w - pad * 2;
+      const headerH = 54;
+      const tableH = 428;
+      const bodyH = tableH - headerH;
+
+      const cols = [
+        { label: "DATE (UTC)", x: tableX, w: 280 },
+        { label: "UTC", x: tableX + 280, w: 170 },
+        { label: "BAND / MHz", x: tableX + 450, w: 230 },
+        { label: "MODE", x: tableX + 680, w: 210 },
+        { label: "RST", x: tableX + 890, w: 160 },
+        { label: "STATION / QSO", x: tableX + 1050, w: tableW - 1050 }
+      ];
+
+      // Table Outer Container
+      ctx.fillStyle = "#ffffff";
+      roundRectPath(ctx, tableX, tableY, tableW, tableH, 10);
+      ctx.fill();
+
+      // Header Band
+      ctx.save();
+      roundRectPath(ctx, tableX, tableY, tableW, tableH, 10);
+      ctx.clip();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(tableX, tableY, tableW, headerH);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "700 22px 'Inter', sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      cols.forEach(c => {
+        ctx.fillText(c.label, c.x + 22, tableY + headerH / 2);
+      });
+
+      const activeQsos = getActiveQsos(card);
+      const displayRows = activeQsos.length ? activeQsos.slice(0, 8) : [{ date: "—", utc: "—", band: "—", mode: "—", rst: "—", call: dxCall }];
+      const rowCount = displayRows.length;
+      const rowH = bodyH / rowCount;
+
+      let fontSize = 42;
+      if (rowCount === 2) fontSize = 38;
+      else if (rowCount === 3 || rowCount === 4) fontSize = 34;
+      else if (rowCount === 5 || rowCount === 6) fontSize = 29;
+      else if (rowCount >= 7) fontSize = 25;
+
+      displayRows.forEach((qso, idx) => {
+        const ry = tableY + headerH + idx * rowH;
+        const midY = ry + rowH / 2;
+
+        // Subtle zebra tint
+        if (idx % 2 === 1) {
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillRect(tableX, ry, tableW, rowH);
+        }
+
+        // Row separator
+        if (idx > 0) {
+          ctx.strokeStyle = "#e2e8f0";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(tableX, ry);
+          ctx.lineTo(tableX + tableW, ry);
+          ctx.stroke();
+        }
+
+        ctx.font = `700 ${fontSize}px 'JetBrains Mono', monospace`;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+
+        ctx.fillStyle = accent;
+        ctx.fillText((qso.date || "").slice(0, 10), cols[0].x + 22, midY);
+        ctx.fillText((qso.utc || "").slice(0, 8), cols[1].x + 22, midY);
+        ctx.fillText((qso.band || "").slice(0, 10), cols[2].x + 22, midY);
+        ctx.fillText((qso.mode || "").toUpperCase().slice(0, 8), cols[3].x + 22, midY);
+        ctx.fillText((qso.rst || "").slice(0, 6), cols[4].x + 22, midY);
+
+        const rowCall = (qso.call && qso.call.trim()) ? qso.call.trim().toUpperCase() : dxCall;
+        ctx.fillStyle = "#0f172a";
+        ctx.fillText(rowCall, cols[5].x + 22, midY);
+      });
+
+      // Vertical Column Dividers
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 2;
+      cols.slice(1).forEach(c => {
+        ctx.beginPath();
+        ctx.moveTo(c.x, tableY + headerH);
+        ctx.lineTo(c.x, tableY + tableH);
+        ctx.stroke();
+      });
+
+      ctx.restore();
+
+      // Table Outer Border
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 2.5;
+      roundRectPath(ctx, tableX, tableY, tableW, tableH, 10);
+      ctx.stroke();
+
+      // --- BOTTOM FOOTER: EQUIPMENT, REMARKS, STAMP & QR (Y: 716 to 1012) ---
+      const hasQR = !!design.showQR;
+      const hasStamp = !!design.showStamp;
+      let rightReserve = 0;
+      if (hasQR) rightReserve += 196;
+      if (hasStamp) rightReserve += (hasQR ? 236 : 246);
+      const leftZoneW = tableW - rightReserve - (rightReserve ? 24 : 0);
+
+      // Equipment Strip
+      const eqY = 720;
+      ctx.fillStyle = "#f8fafc";
+      roundRectPath(ctx, pad, eqY, leftZoneW, 106, 10);
+      ctx.fill();
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      const drawKv = (label, val, x, y) => {
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = "#64748b";
+        ctx.font = "700 18px 'Inter', sans-serif";
+        ctx.fillText(label, x, y);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "700 24px 'JetBrains Mono', monospace";
+        ctx.fillText(val || "—", x + 76, y - 3);
+      };
+
+      const col2X = pad + Math.min(480, leftZoneW * 0.48);
+      drawKv("OP:", profile.opName, pad + 22, eqY + 20);
+      drawKv("RIG:", profile.opRig, col2X, eqY + 20);
+      drawKv("PWR:", profile.opPwr, pad + 22, eqY + 62);
+      drawKv("ANT:", profile.opAnt, col2X, eqY + 62);
+
+      // Remarks & QSL Action Box
+      const remY = 846;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillStyle = accent;
+      ctx.font = "800 20px 'Inter', sans-serif";
+      ctx.fillText(`REMARKS  •  ${qslAction}`, pad + 4, remY);
+
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "600 25px 'Inter', sans-serif";
+      drawWrappedText(ctx, profile.opRemarks || "", pad + 4, remY + 32, leftZoneW - 10, 34, 3);
+
+      // Bottom-Right: QR Code & Verified Stamp (Guaranteed Zero Overlap)
+      let cursorRight = w - pad;
+
+      if (hasQR) {
+        const qrSize = 160;
+        const qrX = cursorRight - qrSize;
+        const qrY = 742;
+        drawQRCodeOnCanvas(ctx, `https://www.qrz.com/db/${encodeURIComponent(myCall)}`, qrX, qrY, qrSize);
+        ctx.fillStyle = "#64748b";
+        ctx.font = "700 17px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText(`QRZ.COM/DB/${myCall}`, qrX + qrSize / 2, qrY + qrSize + 18);
+        cursorRight = qrX - 30;
+      }
+
+      if (hasStamp) {
+        const stampW = 216;
+        const stampH = 112;
+        const sx = cursorRight - stampW;
+        const sy = 776;
+        ctx.save();
+        ctx.translate(sx + stampW / 2, sy + stampH / 2);
+        ctx.rotate(-0.08);
+        ctx.strokeStyle = "#dc2626";
+        ctx.lineWidth = 5;
+        roundRectPath(ctx, -stampW / 2, -stampH / 2, stampW, stampH, 10);
+        ctx.stroke();
+        ctx.lineWidth = 2;
+        roundRectPath(ctx, -stampW / 2 + 8, -stampH / 2 + 8, stampW - 16, stampH - 16, 6);
+        ctx.stroke();
+
+        ctx.fillStyle = "#dc2626";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "800 26px 'Inter', sans-serif";
+        ctx.fillText("VERIFIED", 0, -16);
+        ctx.font = "700 18px 'JetBrains Mono', monospace";
+        ctx.fillText(`LOG ${myCall}`, 0, 18);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    async function renderStudioCanvases() {
+      await preloadBackgrounds();
+      const profile = getActiveProfile();
+      const fCtx = document.getElementById("canvasFront").getContext("2d");
+      const bCtx = document.getElementById("canvasBack").getContext("2d");
+      renderFrontToContext(fCtx, profile, appState.design);
+      renderBackToContext(bCtx, profile, appState.currentCard, appState.design);
+
+      // Update top workbench metadata pill
+      const mgr = (appState.currentCard.managerCall || "").trim().toUpperCase();
+      const dx = (appState.currentCard.dxCall || "DX").trim().toUpperCase();
+      const badge = document.getElementById("liveRouteBadge");
+      badge.textContent = mgr ? `${dx} → VIA ${mgr}` : `${dx} → DIRECT / BURO`;
+      document.getElementById("activeQsoCount").textContent = getActiveQsos().length;
+    }
+
+    // --- 3-Up 300 DPI US Letter Sheet Engine (2550 x 3300 px) ---
+    // Symmetric geometry:
+    //   X = (2550 - 1650)/2 = 450
+    //   Y slots = [45, 1125, 2205] (gap = 30px, top = 45px, bottom = 45px -> 100% symmetric for long-edge duplex!)
+    async function render3UpSheetToCanvas(targetCanvas, cardsSlice, side) {
+      await preloadBackgrounds();
+      const ctx = targetCanvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, SHEET_W, SHEET_H);
+
+      const off = document.createElement("canvas");
+      off.width = CARD_W;
+      off.height = CARD_H;
+      const offCtx = off.getContext("2d");
+
+      const x = 450;
+      const ySlots = [45, 1125, 2205];
+
+      // Subtle header/footer guide text outside trim area
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "600 22px 'JetBrains Mono', monospace";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(`DIGIQSL 300 DPI 3-UP  |  ${side.toUpperCase()}S  |  FLIP LONG-EDGE FOR DUPLEX`, 60, 22);
+
+      for (let i = 0; i < 3; i++) {
+        const entry = cardsSlice[i];
+        const y = ySlots[i];
+
+        if (entry) {
+          if (side === "front") {
+            renderFrontToContext(offCtx, entry.profile, appState.design);
+          } else {
+            renderBackToContext(offCtx, entry.profile, entry.card, appState.design);
+          }
+          ctx.drawImage(off, x, y);
+        } else {
+          // Empty slot outline (preview hint, light gray)
+          ctx.strokeStyle = "#e2e8f0";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x, y, CARD_W, CARD_H);
+          ctx.fillStyle = "#cbd5e1";
+          ctx.font = "600 32px 'Inter', sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(`Empty Slot ${i + 1}`, x + CARD_W / 2, y + CARD_H / 2);
+        }
+
+        // Precision Crop Marks (outside card boundaries so they never bleed into final cut)
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 2;
+        const mLen = 36;
+        const mGap = 14;
+        const corners = [
+          [x, y, -1, -1],
+          [x + CARD_W, y, 1, -1],
+          [x, y + CARD_H, -1, 1],
+          [x + CARD_W, y + CARD_H, 1, 1]
+        ];
+        corners.forEach(([cx, cy, dxDir, dyDir]) => {
+          ctx.beginPath();
+          ctx.moveTo(cx + dxDir * mGap, cy);
+          ctx.lineTo(cx + dxDir * (mGap + mLen), cy);
+          ctx.moveTo(cx, cy + dyDir * mGap);
+          ctx.lineTo(cx, cy + dyDir * (mGap + mLen));
+          ctx.stroke();
+        });
+      }
+    }
+
+    function getSheetCards() {
+      if (appState.printQueue.length === 0) {
+        return [{ profile: getActiveProfile(), card: appState.currentCard }];
+      }
+      return appState.printQueue;
+    }
+
+    async function renderPrintView() {
+      const cards = getSheetCards();
+      const totalSheets = Math.max(1, Math.ceil(cards.length / 3));
+      if (appState.sheetIndex >= totalSheets) appState.sheetIndex = totalSheets - 1;
+      if (appState.sheetIndex < 0) appState.sheetIndex = 0;
+
+      const start = appState.sheetIndex * 3;
+      const slice = cards.slice(start, start + 3);
+
+      document.getElementById("sheetPagerLabel").textContent = `Sheet ${appState.sheetIndex + 1} of ${totalSheets}`;
+      document.getElementById("btnShowFronts").className = `btn btn-sm ${appState.printSide === "front" ? "btn-primary" : "btn-secondary"}`;
+      document.getElementById("btnShowBacks").className = `btn btn-sm ${appState.printSide === "back" ? "btn-primary" : "btn-secondary"}`;
+
+      await render3UpSheetToCanvas(document.getElementById("sheetCanvas"), slice, appState.printSide);
+      renderQueueSidebar();
+    }
+
+    function renderQueueSidebar() {
+      const host = document.getElementById("queueList");
+      document.getElementById("queueSidebarCount").textContent = appState.printQueue.length;
+      document.getElementById("queueCountBadge").textContent = appState.printQueue.length;
+
+      if (appState.printQueue.length === 0) {
+        host.innerHTML = `<div style="padding:18px 10px;text-align:center;color:var(--text-muted);font-size:12px;">Queue is empty. Previewing current Studio card in Slot 1.</div>`;
+        return;
+      }
+
+      host.innerHTML = "";
+      appState.printQueue.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "queue-item";
+        const mgr = (item.card.managerCall || "").trim();
+        const qCount = getActiveQsos(item.card).length;
+        div.innerHTML = `
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <span class="queue-slot">${idx + 1}</span>
+            <div style="min-width:0;">
+              <div class="mono" style="font-weight:700;font-size:13px;">${escapeHtml(item.card.dxCall)}</div>
+              <div style="font-size:11px;color:var(--text-secondary);">${mgr ? `VIA ${escapeHtml(mgr)}` : "Direct / Buro"} &bull; ${qCount} QSO${qCount === 1 ? "" : "s"}</div>
+            </div>
+          </div>
+          <button class="btn btn-danger-ghost btn-sm" data-rm-queue="${idx}" title="Remove from queue">&times;</button>
+        `;
+        host.appendChild(div);
+      });
+
+      host.querySelectorAll("[data-rm-queue]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = parseInt(btn.dataset.rmQueue, 10);
+          appState.printQueue.splice(i, 1);
+          saveState();
+          renderPrintView();
+        });
+      });
+    }
+
+    // --- Vault Rendering ---
+    function renderVaultView() {
+      const container = document.getElementById("vaultContainer");
+      const search = (document.getElementById("vaultSearch").value || "").trim().toUpperCase();
+      const filter = document.getElementById("vaultFilter").value;
+      document.getElementById("vaultCountBadge").textContent = appState.vault.length;
+
+      const filtered = appState.vault.filter(entry => {
+        const dx = (entry.card.dxCall || "").toUpperCase();
+        const mgr = (entry.card.managerCall || "").toUpperCase();
+        if (filter === "MANAGER" && !mgr) return false;
+        if (filter === "DIRECT" && mgr) return false;
+        if (search) {
+          const qText = (entry.card.qsos || []).map(q => `${q.band} ${q.mode} ${q.call}`).join(" ").toUpperCase();
+          if (!dx.includes(search) && !mgr.includes(search) && !qText.includes(search)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state" style="grid-column:1 / -1;">
+            <h3>No Cards in Vault Yet</h3>
+            <p>Save cards from the Studio Editor, upload an ADIF log, or click <strong>Push to Studio</strong> inside the QRZ Chrome Extension to populate your Vault automatically.</p>
+            <button id="btnEmptyDemo" class="btn btn-primary">Load Sample QRZ Extension Batch</button>
+          </div>
+        `;
+        document.getElementById("btnEmptyDemo")?.addEventListener("click", runSampleQRZBatch);
+        return;
+      }
+
+      container.innerHTML = "";
+      filtered.forEach(entry => {
+        const origIdx = appState.vault.indexOf(entry);
+        const mgr = (entry.card.managerCall || "").trim();
+        const qsos = getActiveQsos(entry.card);
+
+        const el = document.createElement("div");
+        el.className = "vault-card";
+        el.innerHTML = `
+          <div class="vault-card-top">
+            <div>
+              <div class="vault-call">${escapeHtml(entry.card.dxCall)}</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">From ${escapeHtml(entry.profile.myCall)} &bull; ${qsos.length} QSO${qsos.length === 1 ? "" : "s"}</div>
+            </div>
+            ${mgr ? `<span class="via-badge">VIA ${escapeHtml(mgr)}</span>` : `<span class="direct-badge">BUREAU / DIRECT</span>`}
+          </div>
+          <div class="vault-qso-list">
+            ${qsos.map(q => `<div>${escapeHtml(q.date)} ${escapeHtml(q.utc)} &bull; ${escapeHtml(q.band)} ${escapeHtml(q.mode)} ${escapeHtml(q.rst)} ${q.call ? `[${escapeHtml(q.call)}]` : ""}</div>`).join("")}
+          </div>
+          <div class="vault-card-actions">
+            <button class="btn btn-secondary btn-sm" style="flex:1;" data-load-vault="${origIdx}">Edit in Studio</button>
+            <button class="btn btn-primary btn-sm" style="flex:1;" data-queue-vault="${origIdx}">+ Print Queue</button>
+            <button class="btn btn-danger-ghost btn-sm" data-del-vault="${origIdx}" title="Delete">&times;</button>
+          </div>
+        `;
+        container.appendChild(el);
+      });
+
+      container.querySelectorAll("[data-load-vault]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const entry = appState.vault[parseInt(btn.dataset.loadVault, 10)];
+          if (!entry) return;
+          appState.currentCard = JSON.parse(JSON.stringify(entry.card));
+          while (appState.currentCard.qsos.length < 8) {
+            appState.currentCard.qsos.push({ date: "", utc: "", band: "", mode: "", rst: "", call: "" });
+          }
+          syncInputsFromState();
+          renderStudioCanvases();
+          switchView("editor");
+          toast(`Loaded ${entry.card.dxCall} into Studio Editor.`, "success");
+        });
+      });
+
+      container.querySelectorAll("[data-queue-vault]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const entry = appState.vault[parseInt(btn.dataset.queueVault, 10)];
+          if (!entry) return;
+          appState.printQueue.push(JSON.parse(JSON.stringify(entry)));
+          saveState();
+          renderQueueSidebar();
+          toast(`Added ${entry.card.dxCall} to 3-Up Print Queue.`, "success");
+        });
+      });
+
+      container.querySelectorAll("[data-del-vault]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          appState.vault.splice(parseInt(btn.dataset.delVault, 10), 1);
+          saveState();
+          renderVaultView();
+        });
+      });
+    }
+
+    // --- UI Synchronization ---
+    function populateProfileSelect() {
+      const sel = document.getElementById("profileSelect");
+      sel.innerHTML = "";
+      appState.profiles.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = p.label || p.myCall;
+        if (p.id === appState.activeProfileId) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    function syncInputsFromState() {
+      const p = getActiveProfile();
+      populateProfileSelect();
+
+      document.getElementById("myCall").value = p.myCall || "";
+      document.getElementById("myGrid").value = p.myGrid || "";
+      document.getElementById("opName").value = p.opName || "";
+      document.getElementById("opQTH").value = p.opQTH || "";
+      document.getElementById("opCounty").value = p.opCounty || "";
+      document.getElementById("opZones").value = p.opZones || "";
+      document.getElementById("opRig").value = p.opRig || "";
+      document.getElementById("opPwr").value = p.opPwr || "";
+      document.getElementById("opAnt").value = p.opAnt || "";
+      document.getElementById("myQslRoute").value = p.myQslRoute || "";
+      document.getElementById("opRemarks").value = p.opRemarks || "";
+
+      document.getElementById("dxCall").value = appState.currentCard.dxCall || "";
+      document.getElementById("managerCall").value = appState.currentCard.managerCall || "";
+      document.getElementById("dxGrid").value = appState.currentCard.dxGrid || "";
+      document.getElementById("qslAction").value = appState.currentCard.qslAction || "PSE QSL";
+
+      document.getElementById("accentColor").value = appState.design.accentColor;
+      document.getElementById("frontBadgeStyle").value = appState.design.frontBadgeStyle;
+      document.getElementById("showQR").checked = !!appState.design.showQR;
+      document.getElementById("showStamp").checked = !!appState.design.showStamp;
+      document.getElementById("showFrontSubtitle").checked = !!appState.design.showFrontSubtitle;
+
+      document.querySelectorAll(".preset-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.preset === appState.design.preset);
+      });
+
+      document.body.classList.toggle("theme-light", appState.theme === "light");
+      const grid = document.getElementById("canvasGrid");
+      grid.classList.toggle("stacked", appState.layout === "stacked");
+      document.getElementById("btnLayoutSide").className = `btn btn-sm ${appState.layout === "side" ? "btn-primary" : "btn-secondary"}`;
+      document.getElementById("btnLayoutStack").className = `btn btn-sm ${appState.layout === "stacked" ? "btn-primary" : "btn-secondary"}`;
+
+      document.getElementById("vaultCountBadge").textContent = appState.vault.length;
+      document.getElementById("queueCountBadge").textContent = appState.printQueue.length;
+    }
+
+    function buildQsoModalRows() {
+      const tbody = document.getElementById("qsoTableBody");
+      tbody.innerHTML = "";
+      for (let i = 0; i < 8; i++) {
+        const q = appState.currentCard.qsos[i] || { date: "", utc: "", band: "", mode: "", rst: "", call: "" };
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td style="text-align:center;color:var(--text-muted);font-weight:700;">${i + 1}</td>
+          <td><input type="text" id="q_date_${i}" value="${escapeHtml(q.date)}" placeholder="2026-12-09" /></td>
+          <td><input type="text" id="q_utc_${i}" value="${escapeHtml(q.utc)}" placeholder="14:54" /></td>
+          <td><input type="text" id="q_band_${i}" value="${escapeHtml(q.band)}" placeholder="20m" /></td>
+          <td><input type="text" id="q_mode_${i}" value="${escapeHtml(q.mode)}" placeholder="FT8" /></td>
+          <td><input type="text" id="q_rst_${i}" value="${escapeHtml(q.rst)}" placeholder="59" /></td>
+          <td><input type="text" id="q_call_${i}" value="${escapeHtml(q.call)}" placeholder="Inherit DX" class="input-call" /></td>
+          <td><button class="btn btn-danger-ghost btn-sm" data-clear-row="${i}" title="Clear row">&times;</button></td>
+        `;
+        tbody.appendChild(tr);
+      }
+      tbody.querySelectorAll("[data-clear-row]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = btn.dataset.clearRow;
+          ["date", "utc", "band", "mode", "rst", "call"].forEach(f => {
+            document.getElementById(`q_${f}_${i}`).value = "";
+          });
+        });
+      });
+    }
+
+    function switchView(viewName) {
+      appState.activeView = viewName;
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(`view-${viewName}`).classList.add("active");
+      document.querySelectorAll(".nav-tab").forEach(t => t.classList.toggle("active", t.dataset.view === viewName));
+
+      if (viewName === "vault") renderVaultView();
+      if (viewName === "print") renderPrintView();
+      if (viewName === "editor") renderStudioCanvases();
+    }
+
+    function openModal(id) {
+      if (id === "qsoModal") buildQsoModalRows();
+      document.getElementById(id).classList.add("open");
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    // --- Export & Printing ---
+    function downloadCanvasJpg(canvas, filename) {
+      const a = document.createElement("a");
+      a.download = filename;
+      a.href = canvas.toDataURL("image/jpeg", 0.94);
+      a.click();
+    }
+
+    async function printAllSheets(side) {
+      const cards = getSheetCards();
+      const totalSheets = Math.max(1, Math.ceil(cards.length / 3));
+      const host = document.getElementById("printOutputHost");
+      host.innerHTML = "";
+
+      const tmp = document.createElement("canvas");
+      tmp.width = SHEET_W;
+      tmp.height = SHEET_H;
+
+      for (let s = 0; s < totalSheets; s++) {
+        const slice = cards.slice(s * 3, s * 3 + 3);
+        await render3UpSheetToCanvas(tmp, slice, side);
+        const img = document.createElement("img");
+        img.src = tmp.toDataURL("image/jpeg", 0.95);
+        host.appendChild(img);
+      }
+
+      // Wait briefly for generated data URLs to decode before invoking print dialog
+      setTimeout(() => window.print(), 260);
+    }
+
+    // --- Image Upload Downscaler (Safe for localStorage) ---
+    function handleBgUpload(file, side) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement("canvas");
+          const scale = Math.min(CARD_W / img.width, CARD_H / img.height, 1);
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          const dataUrl = c.toDataURL("image/jpeg", 0.86);
+          if (side === "front") appState.design.bgFront = dataUrl;
+          else appState.design.bgBack = dataUrl;
+          saveState();
+          renderStudioCanvases();
+          toast(`Saved custom ${side} background.`, "success");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // --- QRZ Chrome Extension Bridge Ingestion ---
+    function ingestQRZPayload(batches, sourceLabel = "QRZ Chrome Extension") {
+      if (!Array.isArray(batches) || batches.length === 0) {
+        toast("Received empty batch.", "error");
+        return;
+      }
+
+      const profile = JSON.parse(JSON.stringify(getActiveProfile()));
+      let cardsAdded = 0;
+      let totalQsos = 0;
+
+      batches.forEach(group => {
+        if (!Array.isArray(group) || group.length === 0) return;
+        const primary = group[0];
+        const primaryDX = (primary.dxCall || "DX").toUpperCase().trim();
+        const manager = (primary.manager || "").toUpperCase().trim();
+        const dxGrid = (primary.grid || "").toUpperCase().trim();
+
+        const qsos = createEmptyQSOs();
+        group.slice(0, 8).forEach((q, idx) => {
+          const qCall = (q.dxCall || primaryDX).toUpperCase().trim();
+          qsos[idx] = {
+            date: q.date || "",
+            utc: q.utc || "",
+            band: q.band || q.freq || "",
+            mode: (q.mode || "").toUpperCase(),
+            rst: q.rst || "59",
+            call: qCall !== primaryDX ? qCall : ""
+          };
+          totalQsos++;
+        });
+
+        const snapshot = {
+          id: "card_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+          createdAt: Date.now(),
+          profile,
+          card: {
+            dxCall: primaryDX,
+            managerCall: manager,
+            dxGrid,
+            qslAction: manager ? "PSE QSL / VIA BURO" : "PSE QSL",
+            qsos
+          }
+        };
+
+        appState.vault.unshift(snapshot);
+        appState.printQueue.push(JSON.parse(JSON.stringify(snapshot)));
+        cardsAdded++;
+      });
+
+      // Load the first imported card directly into the active editor preview
+      if (cardsAdded > 0) {
+        appState.currentCard = JSON.parse(JSON.stringify(appState.vault[0].card));
+      }
+
+      markBridgeConnected(`${sourceLabel} delivered ${cardsAdded} cards (${totalQsos} QSOs).`);
+      saveState();
+      syncInputsFromState();
+      renderStudioCanvases();
+      renderVaultView();
+      renderQueueSidebar();
+      toast(`Imported ${cardsAdded} card${cardsAdded === 1 ? "" : "s"} (${totalQsos} QSOs) to Vault & 3-Up Print Queue.`, "success");
+      switchView("vault");
+    }
+
+    function markBridgeConnected(detailText) {
+      const pill = document.getElementById("bridgeStatusPill");
+      pill.classList.add("connected");
+      document.getElementById("bridgeStatusText").textContent = "QRZ Bridge: Connected";
+      if (detailText) {
+        document.getElementById("bridgeModalStatus").textContent = detailText;
+      }
+    }
+
+    // Listen for window.postMessage from content.js (QRZ to DigiQSL Studio Bridge v2.0)
+    window.addEventListener("message", event => {
+      if (event.origin !== window.location.origin) return;
+      if (event.data && event.data.type === "QRZ_PAYLOAD" && Array.isArray(event.data.payload)) {
+        ingestQRZPayload(event.data.payload, "QRZ Extension");
+      }
+    });
+
+    // Periodically detect if content.js injected itself on this page
+    function detectBridgeExtension() {
+      if (window.__digiQslBridgeInjected) {
+        markBridgeConnected("Extension content script detected and active on this page.");
+      }
+    }
+
+    // Built-in lightweight ADIF parser so users can also drop .adi directly into Studio
+    function parseSimpleADIF(text) {
+      const eoh = text.match(/<eoh>/i);
+      const body = eoh ? text.slice(eoh.index + eoh[0].length) : text;
+      const chunks = body.split(/<eor>/i);
+      const grouped = new Map();
+
+      for (const chunk of chunks) {
+        if (!chunk.trim()) continue;
+        const fields = {};
+        const re = /<([a-zA-Z0-9_]+):(\d+)(?::[a-zA-Z])?>/g;
+        let m;
+        while ((m = re.exec(chunk)) !== null) {
+          const len = parseInt(m[2], 10);
+          const start = m.index + m[0].length;
+          fields[m[1].toUpperCase()] = chunk.slice(start, start + len).trim();
+          re.lastIndex = start + len;
+        }
+        const call = (fields.CALL || "").toUpperCase();
+        if (!call) continue;
+        const d = fields.QSO_DATE || "";
+        const date = /^\d{8}$/.test(d) ? `${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}` : d;
+        const t = fields.TIME_ON || "";
+        const utc = /^\d{4,6}$/.test(t) ? `${t.slice(0,2)}:${t.slice(2,4)}` : t;
+        const mode = (fields.SUBMODE || fields.MODE || "").toUpperCase();
+        const qso = {
+          dxCall: call,
+          date,
+          utc,
+          band: fields.BAND || fields.FREQ || "",
+          mode,
+          rst: fields.RST_SENT || (mode === "CW" ? "599" : "59"),
+          manager: (fields.QSL_VIA || "").toUpperCase(),
+          grid: (fields.GRIDSQUARE || "").toUpperCase()
+        };
+        if (!grouped.has(call)) grouped.set(call, []);
+        grouped.get(call).push(qso);
+      }
+
+      const batches = [];
+      for (const list of grouped.values()) {
+        for (let i = 0; i < list.length; i += 8) {
+          batches.push(list.slice(i, i + 8));
+        }
+      }
+      return batches;
+    }
+
+    function runSampleQRZBatch() {
+      const demo = [
+        [
+          { dxCall: "EA5HPF", manager: "KD4HOA", date: "2026-10-10", utc: "14:54", band: "10m", mode: "FT8", rst: "-05", grid: "IM98" },
+          { dxCall: "EA5HPF", manager: "KD4HOA", date: "2026-10-12", utc: "16:20", band: "15m", mode: "SSB", rst: "59", grid: "IM98" }
+        ],
+        [
+          { dxCall: "JA1XYZ", manager: "", date: "2026-11-04", utc: "00:18", band: "20m", mode: "FT8", rst: "-11", grid: "PM95" }
+        ],
+        [
+          { dxCall: "HH2JR", manager: "W3HNK", date: "2026-11-19", utc: "19:42", band: "17m", mode: "CW", rst: "599", grid: "FK38" }
+        ]
+      ];
+      ingestQRZPayload(demo, "Demo Batch");
+    }
+
+    // --- Event Wiring ---
+    function initEvents() {
+      // Navigation tabs
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.addEventListener("click", () => switchView(btn.dataset.view));
+      });
+
+      // Theme toggle
+      document.getElementById("btnThemeToggle").addEventListener("click", () => {
+        appState.theme = appState.theme === "dark" ? "light" : "dark";
+        saveState();
+        syncInputsFromState();
+      });
+
+      // Layout toggles
+      document.getElementById("btnLayoutSide").addEventListener("click", () => {
+        appState.layout = "side";
+        saveState();
+        syncInputsFromState();
+      });
+      document.getElementById("btnLayoutStack").addEventListener("click", () => {
+        appState.layout = "stacked";
+        saveState();
+        syncInputsFromState();
+      });
+
+      // Profile selector, add, delete
+      document.getElementById("profileSelect").addEventListener("change", e => {
+        appState.activeProfileId = e.target.value;
+        saveState();
+        syncInputsFromState();
+        renderStudioCanvases();
+      });
+
+      document.getElementById("btnAddProfile").addEventListener("click", () => {
+        const label = prompt("New station profile name (e.g. KR4ODA POTA Portable):");
+        if (!label || !label.trim()) return;
+        const base = getActiveProfile();
+        const np = createDefaultProfile({ ...base, id: "prof_" + Date.now(), label: label.trim() });
+        appState.profiles.push(np);
+        appState.activeProfileId = np.id;
+        saveState();
+        syncInputsFromState();
+        renderStudioCanvases();
+        toast(`Created profile "${np.label}".`, "success");
+      });
+
+      document.getElementById("btnDelProfile").addEventListener("click", () => {
+        if (appState.profiles.length <= 1) {
+          toast("At least one station profile is required.", "error");
+          return;
+        }
+        const idx = appState.profiles.findIndex(p => p.id === appState.activeProfileId);
+        if (idx >= 0) {
+          appState.profiles.splice(idx, 1);
+          appState.activeProfileId = appState.profiles[0].id;
+          saveState();
+          syncInputsFromState();
+          renderStudioCanvases();
+        }
+      });
+
+      // Live bindings for Sidebar fields
+      const bindProfileField = (id, key) => {
+        document.getElementById(id).addEventListener("input", e => {
+          getActiveProfile()[key] = e.target.value;
+          saveState();
+          renderStudioCanvases();
+        });
+      };
+      bindProfileField("myCall", "myCall");
+      bindProfileField("myGrid", "myGrid");
+
+      const bindCardField = (id, key) => {
+        document.getElementById(id).addEventListener("input", e => {
+          appState.currentCard[key] = e.target.value;
+          saveState();
+          renderStudioCanvases();
+        });
+      };
+      bindCardField("dxCall", "dxCall");
+      bindCardField("managerCall", "managerCall");
+      bindCardField("dxGrid", "dxGrid");
+      bindCardField("qslAction", "qslAction");
+
+      // Design controls
+      document.querySelectorAll(".preset-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          appState.design.preset = btn.dataset.preset;
+          appState.design.bgFront = null;
+          saveState();
+          syncInputsFromState();
+          renderStudioCanvases();
+        });
+      });
+
+      ["accentColor", "frontBadgeStyle"].forEach(id => {
+        document.getElementById(id).addEventListener("change", e => {
+          appState.design[id] = e.target.value;
+          saveState();
+          renderStudioCanvases();
+        });
+      });
+
+      ["showQR", "showStamp", "showFrontSubtitle"].forEach(id => {
+        document.getElementById(id).addEventListener("change", e => {
+          appState.design[id] = e.target.checked;
+          saveState();
+          renderStudioCanvases();
+        });
+      });
+
+      // Sample DX button
+      document.getElementById("btnLoadSample").addEventListener("click", () => {
+        const samples = [
+          { dxCall: "HH2JR", managerCall: "W3HNK", dxGrid: "FK38", qslAction: "PSE QSL / VIA BURO", qso: { date: "2026-11-19", utc: "19:42", band: "17m", mode: "CW", rst: "599", call: "" } },
+          { dxCall: "EA5HPF", managerCall: "KD4HOA", dxGrid: "IM98", qslAction: "PSE QSL", qso: { date: "2026-10-10", utc: "14:54", band: "10m", mode: "FT8", rst: "-05", call: "" } }
+        ];
+        const next = appState.currentCard.dxCall === "EA5HPF" ? samples[0] : samples[1];
+        appState.currentCard.dxCall = next.dxCall;
+        appState.currentCard.managerCall = next.managerCall;
+        appState.currentCard.dxGrid = next.dxGrid;
+        appState.currentCard.qslAction = next.qslAction;
+        appState.currentCard.qsos = [next.qso, ...Array.from({ length: 7 }, () => ({ date: "", utc: "", band: "", mode: "", rst: "", call: "" }))];
+        saveState();
+        syncInputsFromState();
+        renderStudioCanvases();
+      });
+
+      // Modals open/close
+      document.getElementById("btnOpenQsoModal").addEventListener("click", () => openModal("qsoModal"));
+      document.getElementById("btnOpenStationModal").addEventListener("click", () => openModal("stationModal"));
+      document.getElementById("btnOpenBgModal").addEventListener("click", () => openModal("bgModal"));
+      document.getElementById("bridgeStatusPill").addEventListener("click", () => openModal("bridgeModal"));
+
+      document.querySelectorAll("[data-close]").forEach(btn => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.close));
+      });
+      document.querySelectorAll(".modal-overlay").forEach(overlay => {
+        overlay.addEventListener("click", e => {
+          if (e.target === overlay) overlay.classList.remove("open");
+        });
+      });
+
+      // Save QSO modal
+      document.getElementById("btnSaveQsos").addEventListener("click", () => {
+        for (let i = 0; i < 8; i++) {
+          appState.currentCard.qsos[i] = {
+            date: document.getElementById(`q_date_${i}`).value.trim(),
+            utc: document.getElementById(`q_utc_${i}`).value.trim(),
+            band: document.getElementById(`q_band_${i}`).value.trim(),
+            mode: document.getElementById(`q_mode_${i}`).value.trim().toUpperCase(),
+            rst: document.getElementById(`q_rst_${i}`).value.trim(),
+            call: document.getElementById(`q_call_${i}`).value.trim().toUpperCase()
+          };
+        }
+        saveState();
+        renderStudioCanvases();
+        closeModal("qsoModal");
+        toast("Updated QSO confirmation table.", "success");
+      });
+
+      document.getElementById("btnClearQsos").addEventListener("click", () => {
+        for (let i = 1; i < 8; i++) {
+          ["date", "utc", "band", "mode", "rst", "call"].forEach(f => {
+            document.getElementById(`q_${f}_${i}`).value = "";
+          });
+        }
+      });
+
+      // Save Station Modal
+      document.getElementById("btnSaveStation").addEventListener("click", () => {
+        const p = getActiveProfile();
+        ["opName", "opQTH", "opCounty", "opZones", "opRig", "opPwr", "opAnt", "myQslRoute", "opRemarks"].forEach(k => {
+          p[k] = document.getElementById(k).value.trim();
+        });
+        saveState();
+        renderStudioCanvases();
+        closeModal("stationModal");
+        toast("Saved station profile details.", "success");
+      });
+
+      // Custom Backgrounds
+      document.getElementById("uploadFront").addEventListener("change", e => handleBgUpload(e.target.files[0], "front"));
+      document.getElementById("uploadBack").addEventListener("change", e => handleBgUpload(e.target.files[0], "back"));
+      document.getElementById("btnResetFrontBg").addEventListener("click", () => {
+        appState.design.bgFront = null;
+        document.getElementById("uploadFront").value = "";
+        saveState();
+        renderStudioCanvases();
+        toast("Reset front background to preset artwork.");
+      });
+      document.getElementById("btnResetBackBg").addEventListener("click", () => {
+        appState.design.bgBack = null;
+        document.getElementById("uploadBack").value = "";
+        saveState();
+        renderStudioCanvases();
+        toast("Cleared back watermark.");
+      });
+
+      // Sidebar Footer: Vault, Queue, Individual 300 DPI Exports
+      document.getElementById("btnSaveVault").addEventListener("click", () => {
+        const snap = {
+          id: "card_" + Date.now(),
+          createdAt: Date.now(),
+          profile: JSON.parse(JSON.stringify(getActiveProfile())),
+          card: JSON.parse(JSON.stringify(appState.currentCard))
+        };
+        appState.vault.unshift(snap);
+        saveState();
+        document.getElementById("vaultCountBadge").textContent = appState.vault.length;
+        toast(`Saved ${snap.card.dxCall} to Card Vault.`, "success");
+      });
+
+      document.getElementById("btnAddToQueue").addEventListener("click", () => {
+        const snap = {
+          id: "q_" + Date.now(),
+          createdAt: Date.now(),
+          profile: JSON.parse(JSON.stringify(getActiveProfile())),
+          card: JSON.parse(JSON.stringify(appState.currentCard))
+        };
+        appState.printQueue.push(snap);
+        saveState();
+        document.getElementById("queueCountBadge").textContent = appState.printQueue.length;
+        toast(`Queued ${snap.card.dxCall} (${appState.printQueue.length} in 3-Up Print Queue).`, "success");
+      });
+
+      document.getElementById("btnDlFront").addEventListener("click", () => {
+        const call = (appState.currentCard.dxCall || "CARD").toUpperCase();
+        downloadCanvasJpg(document.getElementById("canvasFront"), `QSL_${call}_Front_300DPI.jpg`);
+      });
+
+      document.getElementById("btnDlBack").addEventListener("click", () => {
+        const call = (appState.currentCard.dxCall || "CARD").toUpperCase();
+        downloadCanvasJpg(document.getElementById("canvasBack"), `QSL_${call}_Back_300DPI.jpg`);
+      });
+
+      // Vault controls
+      document.getElementById("vaultSearch").addEventListener("input", renderVaultView);
+      document.getElementById("vaultFilter").addEventListener("change", renderVaultView);
+      document.getElementById("btnDemoBatch").addEventListener("click", runSampleQRZBatch);
+      document.getElementById("btnVaultQueueAll").addEventListener("click", () => {
+        if (!appState.vault.length) return;
+        appState.vault.forEach(v => appState.printQueue.push(JSON.parse(JSON.stringify(v))));
+        saveState();
+        renderQueueSidebar();
+        switchView("print");
+        toast(`Sent ${appState.vault.length} cards to 3-Up Print Queue.`, "success");
+      });
+      document.getElementById("btnVaultClear").addEventListener("click", () => {
+        if (!appState.vault.length) return;
+        if (!confirm("Clear all saved cards from the Vault?")) return;
+        appState.vault = [];
+        saveState();
+        renderVaultView();
+      });
+
+      // Print Sheet controls
+      document.getElementById("btnShowFronts").addEventListener("click", () => { appState.printSide = "front"; renderPrintView(); });
+      document.getElementById("btnShowBacks").addEventListener("click", () => { appState.printSide = "back"; renderPrintView(); });
+      document.getElementById("btnPrevSheet").addEventListener("click", () => { appState.sheetIndex--; renderPrintView(); });
+      document.getElementById("btnNextSheet").addEventListener("click", () => { appState.sheetIndex++; renderPrintView(); });
+      document.getElementById("btnClearQueue").addEventListener("click", () => {
+        appState.printQueue = [];
+        appState.sheetIndex = 0;
+        saveState();
+        renderPrintView();
+      });
+      document.getElementById("btnDlSheetJpg").addEventListener("click", () => {
+        downloadCanvasJpg(
+          document.getElementById("sheetCanvas"),
+          `DigiQSL_3Up_${appState.printSide.toUpperCase()}_Sheet${appState.sheetIndex + 1}_300DPI.jpg`
+        );
+      });
+      document.getElementById("btnPrintFronts").addEventListener("click", () => printAllSheets("front"));
+      document.getElementById("btnPrintBacks").addEventListener("click", () => printAllSheets("back"));
+
+      // Direct ADIF upload in Studio
+      const adifInput = document.getElementById("studioAdifInput");
+      document.getElementById("btnImportAdifTop").addEventListener("click", () => adifInput.click());
+      adifInput.addEventListener("change", e => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          const batches = parseSimpleADIF(r.result);
+          if (!batches.length) {
+            toast("No valid QSO records found in that ADIF file.", "error");
+            return;
+          }
+          ingestQRZPayload(batches, "ADIF Import");
+          adifInput.value = "";
+        };
+        r.readAsText(f);
+      });
+
+      // Bridge Modal Actions
+      document.getElementById("btnPullLastPayload").addEventListener("click", () => {
+        if (Array.isArray(window.__LAST_QRZ_PAYLOAD) && window.__LAST_QRZ_PAYLOAD.length) {
+          ingestQRZPayload(window.__LAST_QRZ_PAYLOAD, "Extension Cache");
+          closeModal("bridgeModal");
+        } else {
+          toast("No recent payload found on window yet. Push from the extension popup first.", "error");
+        }
+      });
+      document.getElementById("btnRunDemoFromModal").addEventListener("click", () => {
+        closeModal("bridgeModal");
+        runSampleQRZBatch();
+      });
+    }
+
+    // --- Boot ---
+    document.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      syncInputsFromState();
+      initEvents();
+
+      // Re-render once Google Fonts and QR library settle for crisp canvas text
+      renderStudioCanvases();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => renderStudioCanvases());
+      }
+      setTimeout(() => {
+        detectBridgeExtension();
+        renderStudioCanvases();
+      }, 600);
+    });
+  </script>
+</body>
+</html>
